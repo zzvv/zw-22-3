@@ -44,6 +44,7 @@ class Pet(Base):
     records = relationship('HealthRecord', back_populates='pet', cascade='all, delete-orphan')
     boardings = relationship('Boarding', back_populates='pet')
     training_orders = relationship('TrainingOrder', back_populates='pet')
+    grooming_orders = relationship('GroomingOrder', back_populates='pet')
 
 class HealthRecord(Base):
     __tablename__ = 'health_records'
@@ -182,3 +183,33 @@ class SaleItem(Base):
     unit_price = Column(Numeric(10, 2), default=0)
     product = relationship('Product', back_populates='items')
     order = relationship('SaleOrder', back_populates='items')
+
+class GroomingService(Base):
+    __tablename__ = 'grooming_services'
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    category = Column(String(50))
+    duration_minutes = Column(Integer, default=60)
+    price = Column(Numeric(10, 2), default=0)
+    description = Column(Text)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.now)
+    orders = relationship('GroomingOrder', back_populates='service')
+
+class GroomingOrder(Base):
+    __tablename__ = 'grooming_orders'
+    id = Column(Integer, primary_key=True, index=True)
+    pet_id = Column(Integer, ForeignKey('pets.id'))
+    service_id = Column(Integer, ForeignKey('grooming_services.id'))
+    staff_id = Column(Integer, ForeignKey('staff.id'))
+    appointment_time = Column(DateTime, nullable=False)
+    start_time = Column(DateTime)
+    finish_time = Column(DateTime)
+    price = Column(Numeric(10, 2), default=0)
+    status = Column(String(20), default='pending')
+    paid_amount = Column(Numeric(10, 2), default=0)
+    remark = Column(Text)
+    created_at = Column(DateTime, default=datetime.now)
+    pet = relationship('Pet', back_populates='grooming_orders')
+    service = relationship('GroomingService', back_populates='orders')
+    staff = relationship('Staff')

@@ -170,6 +170,35 @@ CREATE TABLE IF NOT EXISTS sale_items (
   FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
+CREATE TABLE IF NOT EXISTS grooming_services (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  category VARCHAR(50),
+  duration_minutes INT DEFAULT 60,
+  price DECIMAL(10,2) DEFAULT 0,
+  description TEXT,
+  is_active TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS grooming_orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  pet_id INT,
+  service_id INT,
+  staff_id INT,
+  appointment_time DATETIME NOT NULL,
+  start_time DATETIME,
+  finish_time DATETIME,
+  price DECIMAL(10,2) DEFAULT 0,
+  status VARCHAR(20) DEFAULT 'pending',
+  paid_amount DECIMAL(10,2) DEFAULT 0,
+  remark TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (pet_id) REFERENCES pets(id),
+  FOREIGN KEY (service_id) REFERENCES grooming_services(id),
+  FOREIGN KEY (staff_id) REFERENCES staff(id)
+);
+
 -- seed
 INSERT INTO users (username, password_hash, real_name, role) VALUES
 ('admin', '$2b$12$K0ByB.6YI2/OYrB4fQOYLe6QdRg6XnYlYqYqYqYqYqYqYqYqYqYqY', '管理员', 'admin'),
@@ -196,4 +225,13 @@ INSERT INTO products (name, category, price, stock, unit) VALUES
 ('皇家狗粮 2kg', 'food', 168, 20, '袋'),
 ('冻干鸡肉粒', 'snack', 45, 50, '罐'),
 ('宠物沐浴露', 'daily', 68, 15, '瓶')
+ON DUPLICATE KEY UPDATE name=name;
+
+INSERT INTO grooming_services (name, category, duration_minutes, price, description) VALUES
+('基础洗澡', 'bath', 45, 88, '清洗、吹干、梳毛'),
+('精致洗澡', 'bath', 60, 128, '基础洗澡+去油+护毛素'),
+('基础美容', 'grooming', 90, 168, '洗澡+剪毛+造型'),
+('精致美容', 'grooming', 120, 268, '基础美容+SPA+精油护理'),
+('药浴', 'medical', 60, 158, '皮肤问题专用药浴'),
+('剃毛', 'grooming', 30, 68, '全身或局部剃毛')
 ON DUPLICATE KEY UPDATE name=name;

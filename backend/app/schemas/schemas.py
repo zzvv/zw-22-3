@@ -311,3 +311,52 @@ class DashboardOut(BaseModel):
     recent_boardings: List[BoardingOut]
     upcoming_sessions: List[TrainingSessionOut]
     low_stock_products: List[ProductOut]
+
+class GroomingServiceOut(BaseModel):
+    id: int
+    name: str
+    category: Optional[str] = None
+    duration_minutes: int
+    price: Decimal
+    description: Optional[str] = None
+    is_active: bool
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class GroomingServiceCreate(BaseModel):
+    name: str
+    category: Optional[str] = None
+    duration_minutes: int = 60
+    price: Decimal = Decimal("0")
+    description: Optional[str] = None
+
+class GroomingOrderOut(BaseModel):
+    id: int
+    pet_id: int
+    service_id: int
+    staff_id: int
+    appointment_time: datetime
+    start_time: Optional[datetime] = None
+    finish_time: Optional[datetime] = None
+    price: Decimal
+    status: str
+    paid_amount: Decimal
+    remark: Optional[str] = None
+    created_at: datetime
+    pet: Optional[PetOut] = None
+    service: Optional[GroomingServiceOut] = None
+    staff: Optional[StaffOut] = None
+    class Config:
+        from_attributes = True
+
+class GroomingOrderCreate(BaseModel):
+    pet_id: int
+    service_id: int
+    staff_id: int
+    appointment_time: datetime
+    price: Decimal = Decimal("0")
+    remark: Optional[str] = None
+
+class GroomingOrderSettle(BaseModel):
+    paid_amount: Decimal

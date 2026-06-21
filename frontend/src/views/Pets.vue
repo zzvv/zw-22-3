@@ -20,6 +20,11 @@
       </el-table-column>
       <el-table-column prop="weight" label="体重(kg)" width="90" />
       <el-table-column prop="color" label="毛色" width="90" />
+      <el-table-column label="最近服务" width="130">
+        <template #default="{ row }">
+          <div style="white-space: pre-line; line-height: 1.4;">{{ getLastGrooming(row.id) }}</div>
+        </template>
+      </el-table-column>
       <el-table-column prop="medical_note" label="医疗备注" />
       <el-table-column label="操作" width="140">
         <template #default="{ row }">
@@ -73,9 +78,11 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listPets, createPet, updatePet, deletePet } from '../api/pet.js'
 import { listCustomers } from '../api/customer.js'
+import { listGroomingOrders } from '../api/groomingOrder.js'
 
 const list = ref([])
 const customers = ref([])
+const groomingOrders = ref([])
 const search = ref('')
 const filterOwner = ref('')
 const dialogVisible = ref(false)
@@ -99,10 +106,22 @@ function fmtDate(d) {
   if (!d) return '-'
   return d.split('T')[0]
 }
+function fmtDateTime(d) {
+  if (!d) return '-'
+  return d.replace('T', ' ').substring(0, 16)
+}
+
+function getLastGrooming(petId) {
+  const orders = groomingOrders.value.filter(o => o.pet_id === petId && (o.status === 'completed' || o.status === 'settled'))
+  if (orders.length === 0) return '-'
+  const last = orders.sort((a, b) => new Date(b.finish_time) - new Date(a.finish_time))[0]
+  return `${last.service?.name || '服务'}\n${fmtDateTime(last.finish_time)}`
+}
 
 async function load() {
   list.value = await listPets()
   customers.value = await listCustomers()
+  groomingOrders.value = await listGroomingOrders()
 }
 
 function openDialog(row = null) {
